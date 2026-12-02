@@ -77,7 +77,7 @@ jobs:
           BASE_URL: https://${{ inputs.host }}
           DASHBOARD_SECRET: ${{ secrets.DASHBOARD_SECRET }}
           AGENT_SECRET: ${{ secrets.AGENT_SECRET }}
-        run: pytest tests/e2e -v -p no:cacheprovider --junitxml=resultados-e2e.xml
+        run: pytest tests/e2e -v -p no:cacheprovider --noconftest --junitxml=resultados-e2e.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: resultados-e2e, path: resultados-e2e.xml}

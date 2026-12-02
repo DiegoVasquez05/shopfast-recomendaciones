@@ -17,7 +17,7 @@ test:             ## Pruebas unitarias y de integración
 	$(PY) -m pytest -v
 
 e2e:              ## Pruebas de sistema y seguridad contra el despliegue: make e2e HOST=32.200.146.65
-	BASE_URL=https://$(HOST) $(PY) -m pytest tests/e2e -v -p no:cacheprovider
+	BASE_URL=https://$(HOST) $(PY) -m pytest tests/e2e -v -p no:cacheprovider --noconftest
 
 run:              ## Backend local sin Docker (Redis/colas/BD en memoria, Siebel simulado en proceso)
 	SIEBEL_BASE_URL=inprocess $(PY) -m uvicorn app.main:app --reload --port 8000

@@ -1,6 +1,6 @@
 """Pruebas de sistema y de seguridad contra el sistema DESPLEGADO (AWS).
 
-    BASE_URL=https://<IP> pytest tests/e2e -v
+    BASE_URL=https://<IP> pytest tests/e2e -v --noconftest
 
 Se omiten si no se define BASE_URL. Variables opcionales:
   DASHBOARD_SECRET (cliente OAuth2 'dashboard'), AGENT_SECRET ('agent-console'),
