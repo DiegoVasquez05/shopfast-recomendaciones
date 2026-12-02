@@ -1,7 +1,7 @@
 PY ?= python
 BITEXT ?= data/bitext.csv
 
-.PHONY: install sample train test run siebel dashboard certs up down logs load deploy-sm test-sm delete-sm
+.PHONY: install sample train test e2e run siebel dashboard certs up down logs load deploy-sm test-sm delete-sm
 
 install:          ## Dependencias de desarrollo
 	$(PY) -m pip install -r requirements-dev.txt
@@ -15,6 +15,9 @@ train:            ## Entrena NLU + índice RAG (usa BITEXT=... para el dataset r
 
 test:             ## Pruebas unitarias y de integración
 	$(PY) -m pytest -v
+
+e2e:              ## Pruebas de sistema y seguridad contra el despliegue: make e2e HOST=32.200.146.65
+	BASE_URL=https://$(HOST) $(PY) -m pytest tests/e2e -v -p no:cacheprovider
 
 run:              ## Backend local sin Docker (Redis/colas/BD en memoria, Siebel simulado en proceso)
 	SIEBEL_BASE_URL=inprocess $(PY) -m uvicorn app.main:app --reload --port 8000
