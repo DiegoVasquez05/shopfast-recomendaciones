@@ -123,6 +123,7 @@ def create_app(settings: Settings | None = None, *, kv=None, store=None, queue=N
                 ok, retry = s.limiter.check(key, min(quota, settings.rate_limit_per_minute)
                                             if key.startswith("ip:") else quota)
                 if not ok:
+                    HTTP_LATENCY.labels(request.method, "rate_limited", 429).observe(time.perf_counter() - t0)
                     return JSONResponse({"detail": "Rate limit excedido"}, status_code=429,
                                         headers={"Retry-After": str(retry), "X-Correlation-ID": corr})
             response = await call_next(request)

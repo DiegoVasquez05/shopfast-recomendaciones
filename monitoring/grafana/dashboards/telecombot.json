@@ -1,5 +1,5 @@
 {
- "title": "TelecomBot AI",
+ "title": "TelecomBot AI · Monitoreo",
  "uid": "telecombot",
  "schemaVersion": 39,
  "refresh": "5s",
@@ -7,26 +7,69 @@
   "from": "now-30m",
   "to": "now"
  },
+ "tags": [
+  "telecombot"
+ ],
  "panels": [
   {
    "id": 1,
-   "type": "timeseries",
-   "title": "Latencia P95 por turno (SLA 3 s)",
+   "type": "stat",
+   "title": "Disponibilidad backend (5 min)",
+   "description": "Fracción de scrapes exitosos (SLO 99,9%)",
    "gridPos": {
     "x": 0,
     "y": 0,
-    "w": 12,
-    "h": 8
+    "w": 6,
+    "h": 4
    },
-   "datasource": "Prometheus",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
    "fieldConfig": {
     "defaults": {
-     "unit": "s"
+     "unit": "percentunit",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "red"
+       },
+       {
+        "value": 0.99,
+        "color": "orange"
+       },
+       {
+        "value": 0.999,
+        "color": "green"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 2
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
     }
    },
    "targets": [
     {
-     "expr": "histogram_quantile(0.95, sum(rate(telecombot_turn_latency_seconds_bucket[1m])) by (le))",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "avg(avg_over_time(up{job=\"telecombot-backend\"}[5m]))",
      "legendFormat": "",
      "refId": "A"
     }
@@ -34,48 +77,115 @@
   },
   {
    "id": 2,
-   "type": "timeseries",
-   "title": "Latencia P95 por etapa",
+   "type": "stat",
+   "title": "Réplicas backend activas",
+   "description": "",
    "gridPos": {
-    "x": 12,
+    "x": 6,
     "y": 0,
-    "w": 12,
-    "h": 8
+    "w": 6,
+    "h": 4
    },
-   "datasource": "Prometheus",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
    "fieldConfig": {
     "defaults": {
-     "unit": "s"
+     "unit": "short",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "red"
+       },
+       {
+        "value": 2,
+        "color": "green"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     }
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
     }
    },
    "targets": [
     {
-     "expr": "histogram_quantile(0.95, sum(rate(telecombot_stage_latency_seconds_bucket[1m])) by (le, stage))",
-     "legendFormat": "{{stage}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum(up{job=\"telecombot-backend\"})",
+     "legendFormat": "",
      "refId": "A"
     }
    ]
   },
   {
    "id": 3,
-   "type": "timeseries",
-   "title": "Turnos por resolución",
+   "type": "stat",
+   "title": "Peticiones por segundo",
+   "description": "",
    "gridPos": {
-    "x": 0,
-    "y": 8,
-    "w": 12,
-    "h": 8
+    "x": 12,
+    "y": 0,
+    "w": 6,
+    "h": 4
    },
-   "datasource": "Prometheus",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
    "fieldConfig": {
     "defaults": {
-     "unit": "reqps"
+     "unit": "reqps",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 1
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
     }
    },
    "targets": [
     {
-     "expr": "sum(rate(telecombot_resolutions_total[1m])) by (resolution)",
-     "legendFormat": "{{resolution}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum(rate(telecombot_http_request_seconds_count[1m]))",
+     "legendFormat": "",
      "refId": "A"
     }
    ]
@@ -83,22 +193,62 @@
   {
    "id": 4,
    "type": "stat",
-   "title": "Tasa de handoff",
+   "title": "Tasa de errores 5xx",
+   "description": "",
    "gridPos": {
-    "x": 12,
-    "y": 8,
+    "x": 18,
+    "y": 0,
     "w": 6,
-    "h": 8
+    "h": 4
    },
-   "datasource": "Prometheus",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
    "fieldConfig": {
     "defaults": {
-     "unit": "percentunit"
+     "unit": "percentunit",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "green"
+       },
+       {
+        "value": 0.01,
+        "color": "orange"
+       },
+       {
+        "value": 0.03,
+        "color": "red"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 2
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
     }
    },
    "targets": [
     {
-     "expr": "sum(rate(telecombot_handoffs_total[5m])) / sum(rate(telecombot_resolutions_total[5m]))",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "(sum(rate(telecombot_http_request_seconds_count{status=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(telecombot_http_request_seconds_count[5m])),1e-9)",
      "legendFormat": "",
      "refId": "A"
     }
@@ -106,94 +256,443 @@
   },
   {
    "id": 5,
-   "type": "stat",
-   "title": "Circuit Breaker Siebel (1=abierto)",
+   "type": "timeseries",
+   "title": "Latencia por turno conversacional (SLA 3 s)",
+   "description": "",
    "gridPos": {
-    "x": 18,
-    "y": 8,
-    "w": 6,
+    "x": 0,
+    "y": 4,
+    "w": 12,
     "h": 8
    },
-   "datasource": "Prometheus",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
    "fieldConfig": {
     "defaults": {
-     "unit": "short"
+     "unit": "s"
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
     }
    },
    "targets": [
     {
-     "expr": "max(telecombot_siebel_circuit_open)",
-     "legendFormat": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "histogram_quantile(0.50, sum(rate(telecombot_turn_latency_seconds_bucket[1m])) by (le))",
+     "legendFormat": "p50",
      "refId": "A"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "histogram_quantile(0.95, sum(rate(telecombot_turn_latency_seconds_bucket[1m])) by (le))",
+     "legendFormat": "p95",
+     "refId": "B"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "histogram_quantile(0.99, sum(rate(telecombot_turn_latency_seconds_bucket[1m])) by (le))",
+     "legendFormat": "p99",
+     "refId": "C"
     }
    ]
   },
   {
    "id": 6,
    "type": "timeseries",
-   "title": "Resultados Siebel",
+   "title": "Latencia p95 por etapa (NLU, RAG, Siebel)",
+   "description": "",
    "gridPos": {
-    "x": 0,
-    "y": 16,
+    "x": 12,
+    "y": 4,
     "w": 12,
     "h": 8
    },
-   "datasource": "Prometheus",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
    "fieldConfig": {
     "defaults": {
-     "unit": "reqps"
+     "unit": "s"
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
     }
    },
    "targets": [
     {
-     "expr": "sum(rate(telecombot_siebel_requests_total[1m])) by (status)",
-     "legendFormat": "{{status}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "histogram_quantile(0.95, sum(rate(telecombot_stage_latency_seconds_bucket[1m])) by (le, stage))",
+     "legendFormat": "{{stage}}",
      "refId": "A"
     }
    ]
   },
   {
    "id": 7,
-   "type": "bargauge",
-   "title": "Intenciones más frecuentes",
+   "type": "timeseries",
+   "title": "Turnos por tipo de resolución",
+   "description": "",
    "gridPos": {
-    "x": 12,
-    "y": 16,
+    "x": 0,
+    "y": 12,
     "w": 12,
     "h": 8
    },
-   "datasource": "Prometheus",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
    "fieldConfig": {
     "defaults": {
-     "unit": "short"
+     "unit": "reqps"
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
     }
    },
    "targets": [
     {
-     "expr": "topk(8, sum(increase(telecombot_intents_total[1h])) by (intent))",
-     "legendFormat": "{{intent}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum(rate(telecombot_resolutions_total[1m])) by (resolution)",
+     "legendFormat": "{{resolution}}",
      "refId": "A"
     }
    ]
   },
   {
    "id": 8,
-   "type": "timeseries",
-   "title": "HTTP por estado",
+   "type": "gauge",
+   "title": "Tasa de handoff a humano",
+   "description": "",
+   "gridPos": {
+    "x": 12,
+    "y": 12,
+    "w": 6,
+    "h": 8
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "green"
+       },
+       {
+        "value": 0.3,
+        "color": "orange"
+       },
+       {
+        "value": 0.4,
+        "color": "red"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 1
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "(sum(rate(telecombot_handoffs_total[5m])) or vector(0)) / clamp_min(sum(rate(telecombot_resolutions_total[5m])),1e-9)",
+     "legendFormat": "",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "type": "stat",
+   "title": "Circuit Breaker Siebel",
+   "description": "0 = cerrado, 1 = abierto",
+   "gridPos": {
+    "x": 18,
+    "y": 12,
+    "w": 6,
+    "h": 4
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "green"
+       },
+       {
+        "value": 1,
+        "color": "red"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     }
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "max(telecombot_siebel_circuit_open) or vector(0)",
+     "legendFormat": "",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "type": "stat",
+   "title": "WebSockets activos",
+   "description": "",
+   "gridPos": {
+    "x": 18,
+    "y": 16,
+    "w": 6,
+    "h": 4
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum(telecombot_websocket_connections) or vector(0)",
+     "legendFormat": "",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "type": "bargauge",
+   "title": "Intenciones detectadas (acumulado)",
+   "description": "",
    "gridPos": {
     "x": 0,
-    "y": 24,
+    "y": 20,
     "w": 12,
     "h": 8
    },
-   "datasource": "Prometheus",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "decimals": 0
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "orientation": "horizontal",
+    "displayMode": "gradient"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "topk(10, sum(telecombot_intents_total) by (intent))",
+     "legendFormat": "{{intent}}",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "type": "timeseries",
+   "title": "Operaciones Siebel por estado",
+   "description": "",
+   "gridPos": {
+    "x": 12,
+    "y": 20,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
    "fieldConfig": {
     "defaults": {
      "unit": "reqps"
     }
    },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
    "targets": [
     {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum(rate(telecombot_siebel_operations_total[5m])) by (status)",
+     "legendFormat": "{{status}}",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "type": "timeseries",
+   "title": "Peticiones HTTP por código",
+   "description": "",
+   "gridPos": {
+    "x": 0,
+    "y": 28,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps"
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
      "expr": "sum(rate(telecombot_http_request_seconds_count[1m])) by (status)",
      "legendFormat": "{{status}}",
      "refId": "A"
@@ -201,25 +700,44 @@
    ]
   },
   {
-   "id": 9,
+   "id": 14,
    "type": "timeseries",
-   "title": "WebSockets activos",
+   "title": "Respuestas 401/403/429 (seguridad)",
+   "description": "Peticiones rechazadas en los últimos 5 min por autenticación (401), autorización (403) y rate limit (429)",
    "gridPos": {
     "x": 12,
-    "y": 24,
+    "y": 28,
     "w": 12,
     "h": 8
    },
-   "datasource": "Prometheus",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
    "fieldConfig": {
     "defaults": {
      "unit": "short"
     }
    },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
    "targets": [
     {
-     "expr": "sum(telecombot_websocket_connections) by (kind)",
-     "legendFormat": "{{kind}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum(increase(telecombot_http_request_seconds_count{status=~\"401|403|429\"}[5m])) by (status)",
+     "legendFormat": "{{status}}",
      "refId": "A"
     }
    ]
